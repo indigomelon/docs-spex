@@ -2,7 +2,7 @@
 
 const menu = document.querySelector("button[aria-controls=toc]");
 const toc = document.querySelector("#toc");
-const input = document.querySelector("input");
+const input = document.querySelector(".search input");
 const results = document.querySelector("#results");
 const tree = toc.querySelector(".tree");
 

@@ -1,50 +1,80 @@
 "use strict";
 
-// 첫 화면을 그리기 전에 테마를 정한다. 저장이 막혀도 전환은 동작한다.
+// 첫 화면을 그리기 전에 테마와 배율을 정한다. 저장이 막혀도 조절은 가능하다.
 (() => {
-  const key = "spex-guide-theme";
   const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
   let carry = location.protocol === "file:";
-  let saved;
-  try {
-    saved = localStorage.getItem(key);
-  } catch {
-    carry = true;
+  function read(name) {
+    try {
+      return localStorage.getItem("spex-guide-" + name);
+    } catch {
+      carry = true;
+    }
   }
-  const requested = new URLSearchParams(location.search).get("theme");
-  root.dataset.theme = (requested || saved) === "light" ? "light" : "dark";
+  function save(name, value) {
+    try {
+      localStorage.setItem("spex-guide-" + name, value);
+    } catch {
+      carry = true;
+    }
+    if (carry || params.has(name)) {
+      const url = new URL(location.href);
+      url.searchParams.set(name, value);
+      history.replaceState(null, "", url);
+    }
+  }
+  function setZoom(value) {
+    const n = Number(value);
+    const percent = n >= 80 && n <= 150 && n % 5 === 0 ? n : 100;
+    root.style.setProperty("--zoom", percent / 100);
+    return percent;
+  }
+  root.dataset.theme = (params.get("theme") || read("theme")) === "light" ? "light" : "dark";
+  let percent = setZoom(params.get("zoom") || read("zoom"));
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.getElementById("theme");
+    const slider = document.getElementById("zoom");
+    const reset = slider.nextElementSibling;
     function render() {
       const dark = root.dataset.theme === "dark";
       button.setAttribute("aria-checked", String(dark));
       button.title = dark ? button.dataset.light : button.dataset.dark;
+      slider.value = percent;
+      slider.setAttribute("aria-valuetext", percent + "%");
+      reset.textContent = percent + "%";
     }
     render();
     window.addEventListener("pageshow", event => {
       if (!event.persisted || carry) return;
-      try {
-        root.dataset.theme = localStorage.getItem(key) === "light" ? "light" : "dark";
-        render();
-      } catch {
-        carry = true;
-      }
+      root.dataset.theme = read("theme") === "light" ? "light" : "dark";
+      percent = setZoom(read("zoom"));
+      render();
     });
     button.addEventListener("click", () => {
       const theme = root.dataset.theme === "dark" ? "light" : "dark";
       root.dataset.theme = theme;
       render();
-      try {
-        localStorage.setItem(key, theme);
-      } catch {
-        carry = true;
-      }
-      if (carry || requested) {
-        const url = new URL(location.href);
-        url.searchParams.set("theme", theme);
-        history.replaceState(null, "", url);
-      }
+      save("theme", theme);
+    });
+
+    function adjust(value) {
+      // 긴 표를 읽다가 확대해도 보던 행이 화면 위쪽에 남아 있게 한다.
+      const top = document.querySelector("header").getBoundingClientRect().bottom + 24;
+      const main = document.querySelector("main").getBoundingClientRect();
+      const row = document.elementFromPoint(main.left + main.width / 2, top)
+        ?.closest("tr,li,p,h2,figure,.item");
+      const before = row?.getBoundingClientRect().top;
+      percent = setZoom(value);
+      render();
+      if (row && window.scrollY) window.scrollBy(0, row.getBoundingClientRect().top - before);
+    }
+    slider.addEventListener("input", () => adjust(slider.value));
+    slider.addEventListener("change", () => save("zoom", percent));
+    reset.addEventListener("click", () => {
+      adjust(100);
+      save("zoom", percent);
     });
 
     // file: 환경에서는 장마다 저장 공간이 다를 수 있어 검색 결과를 포함한 내부 이동에만 전달한다.
@@ -54,8 +84,13 @@
       if (!link || link.hasAttribute("download")) return;
       const url = new URL(link.href);
       if (url.protocol !== location.protocol || url.host !== location.host || !url.pathname.endsWith(".html")) return;
-      if (url.pathname === location.pathname && url.hash) return;
+      if (url.pathname === location.pathname && url.hash) {
+        url.search = location.search;
+        link.href = url.href;
+        return;
+      }
       url.searchParams.set("theme", root.dataset.theme);
+      url.searchParams.set("zoom", percent);
       link.href = url.href;
     }, true);
   });

@@ -5,7 +5,7 @@
   --ink:#c6c5c0; --paper:#222223; --panel:#1e1e1f; --dim:#a6a5a2; --line:#404041;
   --accent:#ff7444; --rust:var(--accent); --surface:#2f2f30; --block:#2a2a2b;
   --frame:rgba(198,197,192,.25); --logo:var(--accent);
-  --bar:58px; --rail:clamp(226px,18vw,268px); --gutter:clamp(18px,1.7vw,30px);
+  --zoom:1; --bar:58px; --rail:clamp(calc(226px * var(--zoom)),18vw,calc(268px * var(--zoom))); --gutter:clamp(18px,1.7vw,30px);
   scroll-padding-top:calc(var(--bar) + 22px);
 }
 :root[data-theme=light] {
@@ -44,11 +44,20 @@ header [aria-controls=toc] {display:none; background:none; padding:6px; border:0
 .language {display:flex; align-items:center; gap:12px; font-size:11.5px; white-space:nowrap}
 .language a {color:var(--dim); padding:4px 0; border-bottom:2px solid transparent}
 html[lang=en] a[lang=en],html[lang=ko] a[lang=ko],.language a:hover {color:var(--ink); font-weight:600; border-color:var(--accent)}
-.search {position:relative; margin-left:auto; width:min(35vw,380px); font-size:11.5px}
+.brand,header [aria-controls=toc] {white-space:nowrap; flex:none}
+.tools {display:flex; align-items:center; column-gap:inherit; margin-left:auto; min-width:0}
+.zoom {display:flex; align-items:center; gap:5px; flex:none}
+#zoom {width:clamp(76px,8vw,116px); margin:0; height:32px; cursor:pointer; accent-color:var(--accent)}
+.zoom button {
+  min-width:40px; height:32px; padding:0 2px; background:none; border:0;
+  font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--dim);
+}
+.zoom button:hover {color:var(--rust)}
+.search {position:relative; width:min(35vw,380px); font-size:11.5px}
 .search::before,.search::after {content:""; position:absolute; pointer-events:none; color:var(--dim)}
 .search::before {left:16px; top:10px; width:10px; height:10px; border:2px solid; border-radius:50%}
 .search::after {left:26px; top:23px; width:7px; height:2px; background:currentColor; transform:rotate(45deg)}
-input {width:100%; height:36px; padding:0 16px 0 40px; background:var(--surface); border:1px solid var(--line); border-radius:6px}
+.search input {width:100%; height:36px; padding:0 16px 0 40px; background:var(--surface); border:1px solid var(--line); border-radius:6px}
 input::placeholder {color:var(--dim)}
 #results {
   position:absolute; top:calc(100% + 6px); right:0; width:min(525px,70vw); max-height:60dvh;
@@ -62,6 +71,7 @@ input::placeholder {color:var(--dim)}
   position:fixed; inset:var(--bar) auto 0 0; width:var(--rail); border-right:1px solid var(--line);
   display:flex; flex-direction:column; background:var(--panel); z-index:2; font-size:11px; line-height:1.45;
 }
+.tree,.actions,main>* {zoom:var(--zoom)}
 .tree {position:relative; overflow:auto; padding:16px var(--gutter) 24px; flex:1; overscroll-behavior:contain}
 details {padding:5px 0}
 summary {display:flex; align-items:center; justify-content:space-between; padding:5px 0; cursor:pointer; font-weight:600; font-size:12px}
@@ -156,8 +166,9 @@ footer>div>div:first-child>div:first-child {font-weight:600; color:var(--ink); f
   .brand {gap:6px}
   .brand span {display:none}
   .language {margin-left:auto; gap:8px}
-  .search {order:1; width:100%; font-size:12px}
-  #results {width:100%}
+  .tools {order:1; width:100%}
+  .search {flex:1; font-size:12px}
+  #results {width:calc(100vw - 2 * var(--gutter))}
   main {--space:var(--gutter); padding-top:calc(var(--bar) + 26px)}
   .products {grid-template-columns:1fr; margin-block:22px 30px; gap:12px}
   .products a {display:grid; grid-template-columns:32% auto; align-items:center; gap:18px}
@@ -177,4 +188,5 @@ footer>div>div:first-child>div:first-child {font-weight:600; color:var(--ink); f
 @media(max-width:370px) {
   :root {--gutter:12px}
   header {column-gap:5px}
+  #zoom {width:60px}
 }

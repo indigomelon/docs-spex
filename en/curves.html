@@ -15,9 +15,16 @@
 <header>
   <a class="brand" href="index.html"><svg class="mk" viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ink)" d="M56 24 H200 A32 32 0 0 1 232 56 V123.17 A81.47 78.21 0 0 0 203.64 108.8 C202.61 108.5 201.58 108.32 200.55 108.25 C199.51 108.18 198.48 108.21 197.45 108.33 C196.42 108.44 195.39 108.64 194.36 108.88 C193.33 109.13 192.3 109.42 191.26 109.72 L196.98 93.36 L209.72 89.94 L213.64 67.73 L146.05 85.84 L160.55 103.12 L172.2 100 L169.61 109.67 C168.59 109.37 167.58 109.09 166.56 108.85 C165.55 108.61 164.53 108.42 163.52 108.32 C162.5 108.21 161.49 108.18 160.47 108.26 C159.46 108.33 158.44 108.51 157.43 108.8 A81.47 78.21 0 0 0 116.38 232 H56 A32 32 0 0 1 24 200 V56 A32 32 0 0 1 56 24 Z"/></svg>SPEX <span>User Guide</span></a>
   <button aria-controls="toc" aria-expanded="false">Contents</button>
-  <div class="search" role="search">
-    <input type="search" aria-label="Search all guides" placeholder="Search all guides" autocomplete="off" aria-controls="results">
-    <div id="results" hidden data-prefix="" data-empty="No matches. Try a different word."></div>
+  <div class="tools">
+    <div class="zoom">
+      <input id="zoom" type="range" min="80" max="150" step="5" value="100"
+             aria-label="Document zoom" aria-valuetext="100%">
+      <button type="button" title="Reset zoom to 100%">100%</button>
+    </div>
+    <div class="search" role="search">
+      <input type="search" aria-label="Search all guides" placeholder="Search all guides" autocomplete="off" aria-controls="results">
+      <div id="results" hidden data-prefix="" data-empty="No matches. Try a different word."></div>
+    </div>
   </div>
   <div class="language"><a lang="en" hreflang="en" href="../en/curves.html">EN</a><a lang="ko" hreflang="ko" href="../ko/curves.html">한국어</a></div>
   <button id="theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode"
