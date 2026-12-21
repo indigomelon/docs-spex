@@ -128,7 +128,13 @@ figcaption {margin-top:7px}
 .k,.key {font-weight:600}
 .key {border:1px solid var(--line); background:var(--surface); padding:1px 5px; border-radius:3px; font-size:.9em}
 .note {padding:14px 20px; margin-block:24px; background:var(--block); border-left:3px solid var(--ink)}
-.note.caution {border-color:var(--accent)}
+.note.caution {border-color:var(--accent); padding-left:46px; position:relative}
+.warning-icon {position:absolute; left:14px; top:14px; width:21px; height:21px; fill:none; stroke:var(--rust); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.note.caution .lbl {color:var(--rust)}
+.note.caution strong {font-weight:700}
+.folders {padding:14px 20px; margin-block:14px; background:var(--block)}
+.folders div {margin-left:8px; padding:4px 0 0 20px; border-left:1px solid var(--dim); position:relative}
+.folders div::before {content:""; position:absolute; top:1.1em; left:0; width:12px; border-top:1px solid var(--dim)}
 .lbl {font-weight:600; margin-right:10px}
 ol,ul {padding-left:1.4em}
 li+li {margin-top:10px}
@@ -139,7 +145,8 @@ table:has(td:nth-child(3)) {min-width:460px}
 th,td {padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top}
 th {background:var(--block)}
 td:first-child {width:28%; font-weight:600}
-.langs {display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-block:18px}
+.langs {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:8px; margin-block:18px}
+.shot a {display:block; width:fit-content; max-width:100%; cursor:zoom-in}
 .turn {margin-top:36px; border-top:2px solid var(--ink); display:flex; justify-content:space-between; gap:18px; padding-top:20px}
 .turn a {font-size:11.5px; max-width:48%}
 .turn b {display:block; font-size:13px}

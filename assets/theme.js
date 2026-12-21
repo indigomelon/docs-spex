@@ -26,7 +26,7 @@
   }
   function setZoom(value) {
     const n = Number(value);
-    const percent = n >= 80 && n <= 150 && n % 5 === 0 ? n : 100;
+    const percent = n >= 80 && n <= 200 && n % 5 === 0 ? n : 100;
     root.style.setProperty("--zoom", percent / 100);
     return percent;
   }

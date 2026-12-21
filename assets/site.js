@@ -46,9 +46,9 @@ function search() {
   if (!query) return;
   const terms = query.split(/\s+/);
   const matches = [];
-  for (const [path, group, title, section, text] of window.guideIndex) {
+  for (const [path, group, title, section, text, aliases = ""] of window.guideIndex) {
     const heading = [group, title, section].join(" ").toLowerCase();
-    const all = heading + " " + text.toLowerCase();
+    const all = heading + " " + text.toLowerCase() + " " + aliases.toLowerCase();
     if (!terms.every(term => all.includes(term))) continue;
     const rank = heading.includes(query) ? 0 : text.toLowerCase().includes(query) ? 1 : 2;
     const link = document.createElement("a");
