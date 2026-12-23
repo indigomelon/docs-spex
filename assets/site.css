@@ -101,7 +101,7 @@ h2 {font-size:18px}
 h3 {font-size:14px}
 strong {color:var(--strong)}
 
-.crumbs {font-size:10.5px; color:var(--dim); margin-bottom:5px}
+.crumbs {font-size:10.5px; color:var(--dim); margin:0 0 5px}       /* 큰 제목과 같은 왼쪽 선 */
 .crumbs span+span::before {content:"/"; margin:0 7px; opacity:.6}
 .lead {margin-top:10px; font-size:13px; line-height:1.65}
 .lead p+p {margin-top:8px}

@@ -46,7 +46,7 @@ window.addEventListener("resize", selectSection);
 menu.addEventListener("click", selectSection);
 
 // 화면 글자와 다르게 적기 쉬운 이름. 찾기 전에 화면 글자로 바꾼다.
-const SPELLINGS = [[/스와치|스워치/g, "스왓치"], [/라소(?!프)/g, "라쏘"], [/머터리얼|머티리얼/g, "재질"], [/(마킹|컬러|멀티)\s+(?=메뉴|피커|뷰포트)/g, "$1"],
+const SPELLINGS = [[/스왓치|스워치/g, "스와치"], [/라소(?!프)/g, "라쏘"], [/머터리얼|머티리얼/g, "재질"], [/(마킹|컬러|멀티)\s+(?=메뉴|피커|뷰포트)/g, "$1"],
   [/드롭베이크/g, "드롭 베이크"], [/붓/g, "브러시"], [/colour/g, "color"], [/grey/g, "gray"],
   [/[‘’]/g, "'"], [/[“”]/g, '"']];
 const plain = text => SPELLINGS.reduce((out, [from, to]) => out.replace(from, to), text.toLowerCase());
