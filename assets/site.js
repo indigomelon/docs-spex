@@ -18,39 +18,54 @@ document.addEventListener("click", event => {
   if (event.target !== menu && (!toc.contains(event.target) || event.target.closest("a"))) showMenu(false);
 });
 
+const sections = [...document.querySelectorAll("#onpage a")];
+const headings = sections.map(link => document.getElementById(link.hash.slice(1)));
+
+function markSection() {
+  // 화면 위쪽 삼분의 일을 마지막으로 지난 소제목이 지금 읽는 곳이다. 맨 아래에서는 마지막 소제목.
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let current = end ? headings.length - 1 : -1;
+  if (!end) headings.forEach((heading, i) => { if (heading.getBoundingClientRect().top < innerHeight / 3) current = i; });
+  sections.forEach((link, i) => i === current ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current"));
+}
+if (sections.length) {
+  addEventListener("scroll", markSection, {passive: true});
+  addEventListener("resize", markSection);
+  markSection();
+}
+
 function selectSection() {
-  const active = tree.querySelector('[aria-current="page"]');
-  if (!active) return;
-  for (const language of document.querySelectorAll(".language a")) {
-    language.hash = /^#s[0-9]+$/.test(location.hash) ? location.hash : "";
-  }
-  let current = active;
-  for (const link of tree.querySelectorAll(".sections a")) {
-    if (link.hash === location.hash) {
-      link.setAttribute("aria-current", "location");
-      current = link;
-    } else link.removeAttribute("aria-current");
-  }
-  if (tree.clientHeight) tree.scrollTop = Math.max(0, current.offsetTop - tree.clientHeight / 3);
+  // 두 언어의 소제목 id 는 같으므로 언어를 바꿔도 읽던 자리를 지킨다.
+  for (const language of document.querySelectorAll(".language a")) language.hash = location.hash;
+  const active = tree.querySelector("[aria-current=page]");
+  if (active && tree.clientHeight) tree.scrollTop = Math.max(0, active.offsetTop - tree.clientHeight / 3);
 }
 window.addEventListener("hashchange", selectSection);
 document.fonts.ready.then(selectSection);
 window.addEventListener("resize", selectSection);
 menu.addEventListener("click", selectSection);
 
+// 화면 글자와 다르게 적기 쉬운 이름. 찾기 전에 화면 글자로 바꾼다.
+const SPELLINGS = [[/스와치|스워치/g, "스왓치"], [/라소(?!프)/g, "라쏘"], [/머터리얼|머티리얼/g, "재질"], [/(마킹|컬러|멀티)\s+(?=메뉴|피커|뷰포트)/g, "$1"],
+  [/드롭베이크/g, "드롭 베이크"], [/붓/g, "브러시"], [/colour/g, "color"], [/grey/g, "gray"],
+  [/[‘’]/g, "'"], [/[“”]/g, '"']];
+const plain = text => SPELLINGS.reduce((out, [from, to]) => out.replace(from, to), text.toLowerCase());
+
 function search() {
   showMenu(false);
-  const query = input.value.toLowerCase().trim();
+  const query = plain(input.value).trim();
   results.replaceChildren();
   results.hidden = !query;
   if (!query) return;
   const terms = query.split(/\s+/);
   const matches = [];
   for (const [path, group, title, section, text, aliases = ""] of window.guideIndex) {
-    const heading = [group, title, section].join(" ").toLowerCase();
-    const all = heading + " " + text.toLowerCase() + " " + aliases.toLowerCase();
+    const heading = plain([group, title, section].join(" "));
+    const all = heading + " " + plain(text) + " " + plain(aliases);
     if (!terms.every(term => all.includes(term))) continue;
-    const rank = heading.includes(query) ? 0 : text.toLowerCase().includes(query) ? 1 : 2;
+    // 이름이 찾는 말로 시작하는 쪽 → 그런 소제목 → 이름에 든 것 → 본문에 든 것 → 다른 언어의 이름.
+    const name = plain(section || title);
+    const rank = name.startsWith(query) || plain(aliases).startsWith(query) ? (section ? 1 : 0) : heading.includes(query) ? 2 : plain(text).includes(query) ? 3 : 4;
     const link = document.createElement("a");
     link.href = results.dataset.prefix + path;
     const label = document.createElement("b");

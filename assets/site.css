@@ -1,22 +1,25 @@
 @font-face{font-family:"Instrument Sans";font-weight:400 700;src:url("fonts/InstrumentSans-Variable.ttf") format("truetype");font-display:swap}
 @font-face{font-family:Paperlogy;font-weight:400 600;src:url("fonts/Paperlogy-5Medium.woff") format("woff");font-display:swap}
+@font-face{font-family:Paperlogy;font-weight:700;src:url("fonts/Paperlogy-7Bold.woff") format("woff");font-display:swap}
 :root {
   color-scheme:dark;
   --ink:#c6c5c0; --paper:#222223; --panel:#1e1e1f; --dim:#a6a5a2; --line:#404041;
   --accent:#ff7444; --rust:var(--accent); --surface:#2f2f30; --block:#2a2a2b;
-  --frame:rgba(198,197,192,.25); --logo:var(--accent);
-  --zoom:1; --bar:58px; --rail:clamp(calc(226px * var(--zoom)),18vw,calc(268px * var(--zoom))); --gutter:clamp(18px,1.7vw,30px);
+  --frame:rgba(198,197,192,.18); --strong:#eceae4; --link:rgba(255,116,68,.45); --logo:var(--accent);
+  --zoom:calc(1.5 * var(--zoom-ratio, 1));
+  --bar:58px; --rail:min(38vw,calc(194px * var(--zoom))); --side:0px; --gutter:clamp(18px,1.7vw,30px);
   scroll-padding-top:calc(var(--bar) + 22px);
 }
 :root[data-theme=light] {
   color-scheme:light;
   --ink:#151636; --paper:#f3f3f1; --panel:var(--paper); --dim:#535466; --line:#d2d2d5;
   --accent:#ff5a1f; --rust:#c83d0b; --surface:#fff; --block:#e9e9e8;
-  --frame:transparent; --logo:var(--ink);
+  --frame:transparent; --strong:var(--ink); --link:rgba(200,61,11,.4); --logo:var(--ink);
 }
 * {box-sizing:border-box}
-body {margin:0; color:var(--ink); background:var(--paper); font:12.5px/1.6 "Instrument Sans",Paperlogy,sans-serif; overflow-wrap:anywhere}
+body {margin:0; color:var(--ink); background:var(--paper); font:12px/1.65 "Instrument Sans",Paperlogy,sans-serif; overflow-wrap:anywhere}
 :lang(ko) {word-break:keep-all}
+html[lang=ko] body {font-weight:500}   /* 한글은 Medium 부터라 영문 · 숫자도 같은 굵기로 */
 a {color:inherit; text-decoration:none}
 a:hover, summary:hover, button:hover {color:var(--rust)}
 :focus-visible {outline:2px solid var(--rust); outline-offset:2px}
@@ -28,7 +31,7 @@ header {
   display:flex; align-items:center; gap:var(--gutter); padding:0 var(--gutter); border-bottom:1px solid var(--line);
 }
 .brand,.maker {display:flex; align-items:center; gap:10px}
-.mk {width:1.35em; height:1.35em}
+.mk {width:1.35em; height:1.35em; fill:currentColor}
 .brand {color:var(--logo); font-size:16px; font-weight:600; letter-spacing:-.04em}
 .brand span {font-size:11.5px; font-weight:400; color:var(--dim); letter-spacing:0; margin-top:3px}
 button {cursor:pointer}
@@ -78,83 +81,155 @@ summary {display:flex; align-items:center; justify-content:space-between; paddin
 summary::-webkit-details-marker {display:none}
 summary::after {content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); margin-right:4px}
 details[open] summary::after {transform:rotate(45deg)}
-.item {display:grid; grid-template-columns:26px 1fr; align-items:baseline; padding:5px 0}
-.item span {font-size:max(10px,.87em); color:var(--dim); font-variant-numeric:tabular-nums}
-[aria-current] {font-weight:600}
-.item[aria-current] {position:relative}
-.item[aria-current]::before {content:""; position:absolute; inset:3px auto 3px -13px; width:3px; background:var(--accent)}
-.item[aria-current] span,.sections [aria-current] {color:var(--rust)}
-.sections {margin:2px 0 8px 26px; border-left:1px solid var(--line); font-size:11px; color:var(--dim)}
-.sections a {display:block; padding:5px 0 5px 14px}
+.tree section h3 {margin:9px 0 2px; font-size:10px; font-weight:600; color:var(--dim); letter-spacing:.01em}
+.tree .item {display:block; padding:3.5px 0 3.5px 11px; border-left:1px solid var(--line)}
+.tree .item[aria-current] {color:var(--rust); font-weight:700; border-left:2px solid var(--accent); padding-left:10px}
 .actions {padding:14px var(--gutter); border-top:1px solid var(--line); font-size:11.5px; font-weight:600}
-.actions a {display:flex; align-items:center; gap:10px; padding:5px 0}
-.actions i {font:15px/1 "Instrument Sans",sans-serif; color:var(--rust)}
+.actions a,.actions button {display:flex; align-items:center; gap:10px; padding:5px 0}
+.actions button {border:0; background:none; font:inherit; color:var(--dim); opacity:.6; cursor:not-allowed; text-align:left}
 main {
-  --space:clamp(36px,5vw,110px);
-  margin-left:var(--rail); padding:calc(var(--bar) + clamp(26px,2.7vw,42px)) var(--space) 40px;
+  --space:clamp(24px,3.4vw,72px);
+  margin:0 var(--side) 0 var(--rail); padding:calc(var(--bar) + clamp(22px,2.2vw,36px)) var(--space) 40px;
 }
-h1,h2,h3,p,figure {margin:0}
-h1,h2,h3,strong,b,th {font-weight:600}
-.wm {font:500 11px Paperlogy,sans-serif; letter-spacing:.02em; transform:scaleX(1.15); transform-origin:right}
-main>* {max-width:840px; margin-inline:auto}
-h1,h2,h3,.products strong {line-height:1.25; letter-spacing:-.015em; text-wrap:balance}
-h1 {font-size:25px; letter-spacing:-.02em}
-.lead {font-size:12.5px; line-height:1.6; color:var(--dim); margin-top:9px}
-.home>.lead {text-wrap:balance}
-.products {display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,1.6vw,32px); margin-block:22px 32px}
-.products img {width:100%; display:block; aspect-ratio:1.25; object-fit:cover; object-position:50% 34%}
-.products strong {display:flex; align-items:center; justify-content:space-between; margin-top:9px; font-size:14px}
-.products strong::after {content:""; width:7px; height:7px; border:solid var(--rust); border-width:0 2px 2px 0; transform:rotate(-45deg); margin-right:5px}
-.products a:hover img {outline:3px solid var(--accent)}
-h2 {font-size:18.75px}
-.home>h2 {border-bottom:2px solid var(--ink); padding-bottom:9px}
-.index section {display:grid; grid-template-columns:26% 1fr 1fr; column-gap:22px; padding-block:12px; border-bottom:1px solid var(--line)}
-.index h3 {grid-row:span 4; font-size:13px; padding-top:6px}
-.index span {color:var(--rust)}
-.index .item {font-size:12px; line-height:1.4}
-.reader>* {max-width:610px; margin-inline:auto}
-.chapter {display:flex; align-items:center; gap:16px}
-.chapter b {font-size:38px; color:var(--rust); letter-spacing:-.035em; line-height:1}
-.chapter span {color:var(--dim); font-size:11.5px; font-weight:600}
-.reader .lead {border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:20px}
-.reader h2 {margin-block:22px 8px}
-.reader h2:target {color:var(--rust)}
-.reader p+p,.reader figure+p,.reader ul+p {margin-top:16px}
-figure {margin-block:20px}
-img {max-width:100%; display:block; outline:1px solid var(--frame); outline-offset:-1px}
-.shot img {max-height:620px; width:auto; height:auto}
-figcaption,.path {color:var(--dim); font-size:.88em}
-figcaption {margin-top:7px}
-.k,.key {font-weight:600}
-.key {border:1px solid var(--line); background:var(--surface); padding:1px 5px; border-radius:3px; font-size:.9em}
-.note {padding:14px 20px; margin-block:24px; background:var(--block); border-left:3px solid var(--ink)}
-.note.caution {border-color:var(--accent); padding-left:46px; position:relative}
-.warning-icon {position:absolute; left:14px; top:14px; width:21px; height:21px; fill:none; stroke:var(--rust); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
-.note.caution .lbl {color:var(--rust)}
-.note.caution strong {font-weight:700}
-.folders {padding:14px 20px; margin-block:14px; background:var(--block)}
-.folders div {margin-left:8px; padding:4px 0 0 20px; border-left:1px solid var(--dim); position:relative}
-.folders div::before {content:""; position:absolute; top:1.1em; left:0; width:12px; border-top:1px solid var(--dim)}
-.lbl {font-weight:600; margin-right:10px}
-ol,ul {padding-left:1.4em}
-li+li {margin-top:10px}
-li::marker {color:var(--rust); font-weight:600}
-.scroll {max-width:100%; overflow:auto; margin:16px 0}
-table {border-collapse:collapse; text-align:left; font-size:12px; width:100%}
-table:has(td:nth-child(3)) {min-width:460px}
-th,td {padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top}
-th {background:var(--block)}
-td:first-child {width:28%; font-weight:600}
-.langs {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:8px; margin-block:18px}
-.shot a {display:block; width:fit-content; max-width:100%; cursor:zoom-in}
-.turn {margin-top:36px; border-top:2px solid var(--ink); display:flex; justify-content:space-between; gap:18px; padding-top:20px}
-.turn a {font-size:11.5px; max-width:48%}
-.turn b {display:block; font-size:13px}
-.turn a:last-child {text-align:right}
-footer {margin-top:44px; padding-top:24px; border-top:1px solid var(--line); font-size:11.5px; color:var(--dim)}
-footer>div {display:flex; justify-content:space-between; gap:30px}
-footer>div>div:first-child>div:first-child {font-weight:600; color:var(--ink); font-size:12px}
-.maker {font-weight:600; color:var(--ink); gap:26px}
+main>* {max-width:600px; margin-inline:auto}
+.home main>* {max-width:760px}
+h1,h2,h3,h4,p,figure,dl,dd {margin:0}
+h1,h2,h3,h4,strong,b,th,dt {font-weight:700}
+h1,h2,h3,h4 {line-height:1.3; letter-spacing:-.015em; text-wrap:balance}
+h1 {font-size:26px; letter-spacing:-.025em}
+h2 {font-size:18px}
+h3 {font-size:14px}
+strong {color:var(--strong)}
+
+.crumbs {font-size:10.5px; color:var(--dim); margin-bottom:5px}
+.crumbs span+span::before {content:"/"; margin:0 7px; opacity:.6}
+.lead {margin-top:10px; font-size:13px; line-height:1.65}
+.lead p+p {margin-top:8px}
+
+/* 이 페이지에서: 넓으면 오른쪽에 따라다니고, 좁으면 제목 아래에 접힌다 */
+details.onpage {margin-top:16px; padding:0 14px; border:1px solid var(--line); border-radius:5px; font-size:11.5px}
+.onpage summary {font-size:11.5px; padding:8px 0}
+.onpage a {display:block; padding:3px 0; color:var(--dim)}
+.onpage a:last-child {margin-bottom:10px}
+.onpage .l3,#onpage .l3 {padding-left:12px}
+#onpage {display:none}
+
+.body {margin-top:22px}
+.body>*+* {margin-top:12px}
+.body h2 {margin-top:38px; padding-top:18px; border-top:1px solid var(--line)}
+.body h2+* {margin-top:9px}
+.body h3 {margin-top:26px}
+.body h3+* {margin-top:6px}
+.body h2+h3 {margin-top:14px}
+.body h2:target,.body h3:target {color:var(--rust)}
+.body p a,.body li a,.body th a,.body td a,.body dd a,.lead a {color:var(--rust); text-decoration:underline; text-underline-offset:.2em; text-decoration-thickness:1px; text-decoration-color:var(--link)}
+.body a:hover,.lead a:hover {text-decoration-color:currentColor}
+kbd {
+  font:600 .88em/1.4 "Instrument Sans",Paperlogy,sans-serif; white-space:nowrap; color:var(--strong);
+  padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; background:var(--surface);
+}
+ol,ul {margin:0; padding-left:1.5em}
+li {padding-left:3px}
+li+li {margin-top:7px}
+li>*+* {margin-top:7px}
+li::marker {color:var(--rust); font-weight:700}
+
+/* 여는 곳 · 단축키 · 필요한 것 */
+.facts {padding:4px 14px; background:var(--block); border-radius:5px}
+.facts div {display:grid; grid-template-columns:22% 1fr; gap:12px; padding:7px 0}
+.facts div+div {border-top:1px solid var(--line)}
+.facts dt {color:var(--dim)}
+
+/* 그림: 원본 px 그대로 보여 화면 글자 크기가 그림마다 같다 */
+.body figure {margin-block:18px 14px; text-align:center}
+.shot {
+  position:relative; display:block; overflow:hidden; cursor:zoom-in; margin-inline:auto;
+  width:calc(var(--w) * 1px / 1.5); max-width:100%; border-radius:4px; outline:1px solid var(--frame);
+}
+img {max-width:100%; display:block}
+.shot img {width:100%; max-width:none; height:auto}
+figcaption {margin-top:7px; font-size:11px; line-height:1.5; color:var(--dim)}
+.compare {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px; align-items:end; margin-block:18px 14px}
+.compare figure {margin:0}
+.compare figcaption {min-height:3em}
+.mark {
+  display:inline-grid; place-items:center; width:17px; height:17px; border-radius:50%;
+  font:700 10.5px/1 "Instrument Sans",sans-serif; color:#1b1b1c; background:var(--accent);
+}
+.shot .mark {position:absolute; transform:translate(-50%,-50%); box-shadow:0 0 0 1.5px #1b1b1c}
+.box {position:absolute; border:2px solid var(--accent); border-radius:4px; box-shadow:0 0 0 1px #1b1b1c}
+
+/* 버튼 · 값 하나에 한 줄 */
+.controls,.scroll table {width:100%; border-collapse:collapse; text-align:left; font-size:12px}
+.controls {table-layout:fixed; border-top:1px solid var(--ink)}
+.controls th {width:31%; font-weight:700; color:var(--strong)}
+.controls th,.controls td {padding:10px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.controls tr:last-child>* {border-bottom:0}
+.controls th {padding-right:14px}
+.controls td>*+* {margin-top:6px}
+.controls li+li {margin-top:4px}
+.controls td figure {margin-block:8px}
+.controls th .mark {margin:1px 7px 0 0; vertical-align:top}
+.control-icon {width:18px; height:18px; vertical-align:middle; margin:-3px 2px 0; border-radius:3px; outline:1px solid var(--frame)}
+.tight {margin-right:0}
+.controls th .control-icon {width:20px; height:20px; margin:0 8px 0 0; vertical-align:top}
+/* 긴 이름이 줄을 넘겨도 번호 · 아이콘 밑으로 파고들지 않게 */
+.controls th>*+span:last-child {display:inline-block; max-width:calc(100% - 30px); vertical-align:top}
+.scroll {max-width:100%; overflow:auto}
+.scroll th,.scroll td {overflow-wrap:break-word; padding:8px 12px 8px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.scroll thead th {border-bottom:1px solid var(--ink)}
+.scroll table:has(th:nth-child(4)) {min-width:460px}
+
+.note {display:grid; grid-template-columns:auto 1fr; column-gap:12px; padding:11px 14px; background:var(--block); border-radius:5px}
+.note b {color:var(--strong)}
+.note.caution {box-shadow:inset 3px 0 var(--accent)}
+.note.caution b {color:var(--rust)}
+
+.turn {margin-top:44px; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:18px; padding-top:16px}
+.turn small {display:block; font-size:10.5px; color:var(--dim)}
+.turn b {font-size:13px}
+.turn .next {grid-column:2; text-align:right}
+
+/* 첫 화면 */
+.home .lead p {max-width:600px}
+.home h2 {margin-top:38px}
+.products {display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:26px}
+.products img {width:100%; aspect-ratio:1.35; object-fit:cover; object-position:50% 34%; border-radius:5px}
+.products strong {display:block; margin-top:9px; font-size:14px}
+.products span {display:block; margin-top:2px; font-size:11.5px; line-height:1.5; color:var(--dim)}
+.products a:hover img {outline:2px solid var(--accent)}
+.tasks {display:grid; grid-template-columns:1fr 1fr; column-gap:28px; margin-top:10px}
+.tasks a {display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line)}
+.tasks a::after {content:""; flex:none; width:6px; height:6px; margin-right:3px; border:solid var(--rust); border-width:0 1.5px 1.5px 0; transform:rotate(-45deg)}
+.index section {padding:14px 0; border-bottom:1px solid var(--line)}
+.index h3 {margin-bottom:5px}
+.index div {display:grid; grid-template-columns:22% 1fr; gap:14px; padding:4px 0}
+.index h4 {font-size:11.5px; color:var(--dim); padding-top:2px}
+.index div:not(:has(h4:not(:empty))) {grid-template-columns:1fr}
+.index h4:empty {display:none}
+.index a {display:inline-block; margin:2px 18px 2px 0}
+
+footer {margin-top:40px; padding-top:18px; border-top:1px solid var(--line); font-size:10.5px; color:var(--dim); display:flex; justify-content:space-between; gap:30px}
+footer p {margin-top:4px}
+footer b {color:var(--ink)}
+.maker {flex:none; align-self:start; font:500 11px Paperlogy,sans-serif; letter-spacing:.02em; color:var(--ink)}
+
+@media(min-width:1360px) {
+  .reader {--side:calc(158px * var(--zoom))}
+  details.onpage {display:none}
+  #onpage {
+    display:block; position:fixed; inset:var(--bar) 0 0 auto; width:var(--side); overflow:auto; overscroll-behavior:contain;
+    padding:calc(28px * var(--zoom)) var(--gutter) 24px 0; font-size:calc(10.5px * var(--zoom)); line-height:1.45;
+  }
+  #onpage b {display:block; margin-bottom:6px; color:var(--dim); font-size:.95em}
+  #onpage a {display:block; padding:4px 0 4px 12px; border-left:1px solid var(--line); color:var(--dim)}
+  #onpage .l3 {padding-left:24px}
+  #onpage a[aria-current] {color:var(--rust); border-color:var(--accent)}
+}
+@media(max-height:640px) {
+  #toc {overflow:auto}
+  .tree {flex:none; overflow:visible}
+}
 @media(max-width:959px) {
   :root {--bar:56px; --rail:0px}
   header {gap:16px}
@@ -164,11 +239,12 @@ footer>div>div:first-child>div:first-child {font-weight:600; color:var(--ink); f
   body:has(#toc.open) {overflow:hidden}
   #toc.open {display:flex}
   .tree {font-size:12px}
-  .tree .item,summary {padding-block:10px}
-  .sections a {padding-block:8px}
+  .tree .item,summary {padding-block:8px}
 }
 @media(max-width:740px) {
-  :root {--bar:102px; --gutter:20px}
+  kbd {white-space:normal}       /* 긴 폴더 경로가 칸을 넘지 않게 */
+  :root {--bar:102px; --gutter:20px; --zoom:calc(1.36 * var(--zoom-ratio, 1))}
+  .shot .mark {width:14px; height:14px; font-size:9px}
   header {flex-wrap:wrap; gap:0 10px; padding-block:6px 12px}
   .brand {gap:6px}
   .brand span {display:none}
@@ -177,20 +253,18 @@ footer>div>div:first-child>div:first-child {font-weight:600; color:var(--ink); f
   .search {flex:1; font-size:12px}
   #results {width:calc(100vw - 2 * var(--gutter))}
   main {--space:var(--gutter); padding-top:calc(var(--bar) + 26px)}
-  .products {grid-template-columns:1fr; margin-block:22px 30px; gap:12px}
-  .products a {display:grid; grid-template-columns:32% auto; align-items:center; gap:18px}
-  .products img {aspect-ratio:1.38}
-  .products strong {margin:0}
-  .index section {display:block; padding-block:16px}
-  .index h3 {padding:4px 0 10px}
-  .chapter {gap:12px}
-  .chapter b {font-size:32px}
-  .chapter h1 {font-size:22px}
-  th,td {padding:10px 6px}
-  td:first-child {width:34%}
-  .turn b {font-size:12px}
-  footer>div {display:block}
-  .maker {margin-top:16px}
+  .products,.tasks {grid-template-columns:1fr}
+  .products a {display:grid; grid-template-columns:36% 1fr; column-gap:16px; align-content:center}
+  .products img {grid-row:span 2}
+  .products strong {margin:0; align-self:end}
+  .index div {display:block}
+  .controls th {width:36%; padding-right:10px}
+  .controls th .control-icon,.controls th>.mark {display:block; margin:0 0 4px}
+  .controls th>.mark {display:grid}
+  .controls th>*+span:last-child {max-width:none}
+  .facts div {grid-template-columns:26% 1fr}
+  footer {display:block}
+  .maker {margin-top:14px}
 }
 @media(max-width:370px) {
   :root {--gutter:12px}

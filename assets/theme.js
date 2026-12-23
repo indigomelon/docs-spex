@@ -4,17 +4,19 @@
 (() => {
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
+  // 이전 150%가 새 100%다. 예전 배율을 다시 곱하지 않고 테마만 이어받는다.
+  const keys = {theme: "spex-guide-theme", zoom: "spex-guide-zoom-v2"};
   let carry = location.protocol === "file:";
   function read(name) {
     try {
-      return localStorage.getItem("spex-guide-" + name);
+      return localStorage.getItem(keys[name]);
     } catch {
       carry = true;
     }
   }
   function save(name, value) {
     try {
-      localStorage.setItem("spex-guide-" + name, value);
+      localStorage.setItem(keys[name], value);
     } catch {
       carry = true;
     }
@@ -27,7 +29,7 @@
   function setZoom(value) {
     const n = Number(value);
     const percent = n >= 80 && n <= 200 && n % 5 === 0 ? n : 100;
-    root.style.setProperty("--zoom", percent / 100);
+    root.style.setProperty("--zoom-ratio", percent / 100);
     return percent;
   }
   root.dataset.theme = (params.get("theme") || read("theme")) === "light" ? "light" : "dark";
@@ -63,8 +65,8 @@
       // 긴 표를 읽다가 확대해도 보던 행이 화면 위쪽에 남아 있게 한다.
       const top = document.querySelector("header").getBoundingClientRect().bottom + 24;
       const main = document.querySelector("main").getBoundingClientRect();
-      const row = document.elementFromPoint(main.left + main.width / 2, top)
-        ?.closest("tr,li,p,h2,figure,.item");
+      const hit = document.elementFromPoint(main.left + main.width / 2, top);
+      const row = hit?.closest("tr,li,p,h2,figure,.item");
       const before = row?.getBoundingClientRect().top;
       percent = setZoom(value);
       render();
